@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100904">
+<meta name="description" content="Anganwadi Voice Register — speak a child health visit in Kannada or English, review, and save.">
+<title>Anganwadi Voice Register</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- Kannada fallback webfont (used only if the Akshar-style font in /fonts is not installed). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="light" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- Poster mic: shown only when WebGL2 is unavailable -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gSteel" x1="0" x2="1"><stop offset="0" stop-color="#6c5f51"/><stop offset=".35" stop-color="#ffedd7"/><stop offset=".7" stop-color="#8d7d6a"/><stop offset="1" stop-color="#40372e"/></linearGradient>
+    <linearGradient id="gBody" x1="0" x2="1"><stop offset="0" stop-color="#24150c"/><stop offset=".4" stop-color="#5a3a22"/><stop offset="1" stop-color="#1a0f08"/></linearGradient>
+    <radialGradient id="gBall" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ffedd7"/><stop offset=".5" stop-color="#8d7d6a"/><stop offset="1" stop-color="#2a2018"/></radialGradient>
+    <pattern id="gMesh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H6M0 0V6" stroke="#100904" stroke-opacity=".55" stroke-width="1.1"/></pattern>
+    <symbol id="micSym" viewBox="0 0 120 190">
+      <ellipse cx="60" cy="178" rx="48" ry="8" fill="#382416"/>
+      <rect x="57" y="120" width="6" height="56" fill="url(#gSteel)"/>
+      <path d="M44 112h32l-4 14H48z" fill="url(#gSteel)"/>
+      <path d="M46 52h28l5 62H41z" fill="url(#gBody)"/>
+      <rect x="44" y="40" width="32" height="12" rx="4" fill="url(#gSteel)"/>
+      <circle cx="60" cy="24" r="26" fill="url(#gBall)"/>
+      <circle cx="60" cy="24" r="26" fill="url(#gMesh)"/>
+      <rect x="47" y="84" width="26" height="7" fill="#ffedd7" opacity=".9"/>
+    </symbol>
+  </defs>
+</svg>
+
+<nav class="nav" id="nav">
+  <a class="brand up" href="#top" data-t="brand"></a>
+  <div class="links">
+    <a class="up" href="#top" data-t="nIntro" data-sec="top"></a>
+    <a class="up" href="#register" data-t="nReg" data-sec="register"></a>
+    <a class="up" href="#records" data-t="nRec" data-sec="records"></a>
+    <a class="up" href="#privacy" data-t="nPriv" data-sec="privacy"></a>
+    <span class="lang" role="group" aria-label="Language / ಭಾಷೆ">
+      <button class="ghost" id="bkn" aria-pressed="true" lang="kn">ಕನ್ನಡ</button>
+      <button class="ghost" id="ben" aria-pressed="false" lang="en">EN</button>
+    </span>
+  </div>
+</nav>
+<div class="side up" aria-hidden="true">Karnataka · ಕರ್ನಾಟಕ · 1-Model</div>
+
+<header class="hero" id="top">
+  <div class="hero-head">
+    <p class="up small eyebrow" data-t="tag"></p>
+    <h1 data-t="brand"></h1>
+    <span class="chip" id="chip" data-state="idle" role="status" aria-live="polite"><i></i><b data-t="chipIdle"></b></span>
+  </div>
+  <div class="stage">
+    <button class="slot mic" id="micHero" data-scale="1.35" aria-pressed="false" aria-label="Microphone">
+      <svg class="mic-poster" viewBox="0 0 120 190" aria-hidden="true"><use href="#micSym"/></svg>
+      <span class="mic-hint up small" data-t="micHint"></span>
+    </button>
+    <div class="meter" id="meterHero" aria-hidden="true"></div>
+  </div>
+  <div class="foot">
+    <div class="card">
+      <p class="up" data-t="cardH"></p>
+      <hr>
+      <p class="body sm" data-t="cardB"></p>
+    </div>
+    <a class="thumb" href="#register" id="demoThumb" aria-label="Demo">
+      <span class="up small" data-t="demo"></span>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+    </a>
+  </div>
+</header>
+
+<section class="void" id="register">
+  <div class="col">
+    <p class="up small eyebrow" data-t="regEyebrow"></p>
+    <h2 data-t="hReg"></h2>
+    <p class="small up heard-label" data-t="heardL"></p>
+    <p class="heard" id="heard" aria-live="polite"></p>
+    <div class="form" id="form"></div>
+  </div>
+  <div class="col mid">
+    <button class="slot mic" id="micReg" aria-pressed="false" aria-label="Microphone">
+      <svg class="mic-poster" viewBox="0 0 120 190" aria-hidden="true"><use href="#micSym"/></svg>
+      <span class="mic-hint up small" data-t="micHint"></span>
+    </button>
+    <div class="meter" id="meterReg" aria-hidden="true"></div>
+  </div>
+  <div class="col">
+    <p class="body prompt" id="prompt" role="status" aria-live="polite"></p>
+    <p class="small voice-note" id="voiceNote" role="status" hidden></p>
+    <div class="actions" id="actions" hidden>
+      <button class="fill up" id="yes"></button>
+      <button class="ghost" id="chg"></button>
+      <button class="ghost" id="replay"></button>
+    </div>
+    <p class="saved body" id="saved" hidden role="status">
+      <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-7"/></svg>
+      <span data-t="saved"></span>
+    </p>
+    <div class="editor" id="editor" hidden>
+      <label class="up small"><span data-t="eW"></span><input id="iw" inputmode="decimal" autocomplete="off"></label>
+      <label class="up small"><span data-t="eA"></span><input id="ia" inputmode="numeric" autocomplete="off"></label>
+      <button class="ghost" id="esave"></button>
+    </div>
+    <div class="actions" id="delbar" hidden><button class="ghost danger" id="del"></button></div>
+    <div class="actions delq" id="delq" hidden>
+      <span class="body sm" data-t="delQ"></span>
+      <button class="ghost danger" id="delY"></button>
+      <button class="ghost" id="delN"></button>
+    </div>
+  </div>
+  <div class="demo">
+    <p class="up small" data-t="demo"></p>
+    <div class="pills" id="clips"></div>
+    <p class="small engine" id="engine"></p>
+  </div>
+</section>
+
+<section class="void records" id="records">
+  <div class="col">
+    <p class="up small eyebrow" data-t="recEyebrow"></p>
+    <h2><span data-t="hRec"></span> <span class="count" id="recCount"></span></h2>
+    <p class="body sm" data-t="recNote"></p>
+    <div class="actions" id="recClearBar">
+      <button class="ghost" id="recExport"></button>
+      <button class="ghost danger" id="recClear"></button>
+    </div>
+    <div class="actions delq" id="recClearQ" hidden>
+      <span class="body sm" data-t="recClearQ"></span>
+      <button class="ghost danger" id="recClearYes"></button>
+      <button class="ghost" id="recClearNo"></button>
+    </div>
+  </div>
+  <div class="col span" id="recList" aria-live="polite"></div>
+</section>
+
+<section class="void" id="privacy">
+  <div class="col"><p class="up small eyebrow" data-t="privEyebrow"></p><h2 data-t="hPriv"></h2></div>
+  <div class="col mid"><div class="slot slot-ghost" aria-hidden="true"></div></div>
+  <div class="col">
+    <p class="body" data-t="priv"></p>
+    <p class="up small credit" data-t="credit"></p>
+  </div>
+</section>
+
+<script src="voice-config.js"></script>
+<script src="voice.js"></script>
+<script src="app.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>

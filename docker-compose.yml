@@ -1,0 +1,19 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # Optional. The app starts and works without any key (browser speech recognition).
+      - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+      - WISPR_API_KEY=${WISPR_API_KEY:-}
+      - STT_MODEL=${STT_MODEL:-saaras:v4}
+      - STT_MODE=${STT_MODE:-transcribe}
+      - TTS_MODEL=${TTS_MODEL:-bulbul:v3}
+      - TTS_SPEAKER=${TTS_SPEAKER:-shubh}
+      - TTS_PACE=${TTS_PACE:-0.95}
+    volumes:
+      - records:/app/data
+    restart: unless-stopped
+volumes:
+  records:
