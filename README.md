@@ -1,4 +1,4 @@
-# Anganwadi Voice Register — ORYZO redesign
+# Anganwadi Voice Register — Dhwani
 
 ## Run it
 ```
